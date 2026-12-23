@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 
+from ._version import __version__
 from .dialects import Dialect, get_dialect
 from .lexer import EOF, PUNCT, WORD, LexError, Token, tokenize
 from .model import (
@@ -311,7 +312,7 @@ class LintReport:
             by_rule[f.rule] = by_rule.get(f.rule, 0) + 1
         return {
             "tool": "sql-lens",
-            "version": "1.0.0",
+            "version": __version__,
             "files": self.files,
             "lines_scanned": self.lines_scanned,
             "summary": {

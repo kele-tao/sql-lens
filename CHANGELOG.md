@@ -4,6 +4,38 @@ All notable changes to sql-lens are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- **`--format github`** for `lint` and `plan`: GitHub Actions workflow commands
+  pointing at the finding's file, line and column, with severities mapped to
+  error / warning / notice and a `title` of the rule code plus rule name. `%`,
+  CR/LF and (inside properties) `,` and `:` are escaped per the workflow
+  command rules. `plan` also gains `--format markdown`.
+- **Interactive HTML report**: one self-contained file with summary cards, a
+  severity mix bar, a per-rule bar list that filters the table on click,
+  severity filter chips, a live search box (`/` to focus, `Esc` to clear) and a
+  light/dark toggle remembered in `localStorage`. Inline CSS and JavaScript
+  only, no network request, byte-identical output for identical input.
+- **Terminal report redesign**: header and verdict rule lines, per-file finding
+  tallies (`4W 2I`), source snippets with their line number in a gutter, `hint:`
+  lines behind a `↳` arrow, a by-rule table with a proportional share bar, and
+  per-signal bars in `complexity`.
+- **Encoding-aware glyphs**: `glyphs_for()` picks glyphs per output encoding, so
+  a GBK or cp1252 pipe degrades to ASCII (`-> hint:`, `[ok]`, `#`/`.` bars)
+  instead of raising `UnicodeEncodeError`.
+- `rules` and `dialects` render with colour, aligned columns and `--no-color`.
+
+### Changed
+
+- Columns are padded before ANSI colour is painted, so the location, severity
+  and rule columns stay aligned in coloured terminal output.
+- `--version` and the JSON reports read the version from `sql_lens._version`;
+  the package version is now 1.1.0.
+- Tests: 198 to 228 (renderer layout, HTML hooks, annotation escaping, glyph
+  fallback, version drift).
+
 ## [1.0.0] - 2026-11-23
 
 First public release.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sql-lens"
-version = "1.0.0"
+version = "1.1.0"
 description = "Static analysis for SQL: lint rules, EXPLAIN-plan diagnosis, a deterministic formatter and complexity scoring. No database needed."
 readme = "README.md"
 requires-python = ">=3.10"

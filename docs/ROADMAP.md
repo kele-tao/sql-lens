@@ -28,7 +28,8 @@ list beats shipping a feature that half-works.
 4. **More plan shapes.** CTE materialization choices, parallel-worker skew,
    partition-pruning failures, `Bitmap Heap Scan` recheck overhead, and
    `work_mem`-driven hash spills (SLP004 currently only covers sorts).
-5. **A GitHub Action.** Annotate the exact changed lines of a PR diff, and fail
-   the check only on findings introduced by that PR.
+5. **A publishable GitHub Action.** `--format github` already emits the
+   annotations; the wrapper still to write adds PR-diff scoping (fail only on
+   findings the PR introduced) and a pinned `action.yml`.
 6. **More dialect coverage.** T-SQL `TOP`/`OFFSET FETCH` in the grammar, Oracle
    `ROWNUM`, and BigQuery backtick-qualified table names.

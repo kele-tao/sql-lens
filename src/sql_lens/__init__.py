@@ -8,6 +8,7 @@ function so that other tools can embed sql-lens:
 
 from __future__ import annotations
 
+from ._version import __version__
 from .complexity import ComplexityReport, QueryComplexity, score_complexity, score_text
 from .dialects import DIALECTS, Dialect, get_dialect
 from .formatter import format_sql
@@ -16,8 +17,6 @@ from .lint import LintReport, lint_text
 from .model import Finding, Severity
 from .parser import ParseError, parse, parse_all, parse_one
 from .plan import PlanAnalysis, analyse_plan
-
-__version__ = "1.0.0"
 
 __all__ = [
     "DIALECTS",

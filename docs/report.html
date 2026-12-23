@@ -1,52 +1,298 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<title>sql-lens report</title><style>
-:root { color-scheme: dark; }
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sql-lens report &middot; PASS &middot; 6 findings</title>
+<style>
+:root {
+  --bg: #0a0e17; --bg-2: #0d1220; --panel: #101828; --panel-2: #0c1322;
+  --line: #1c2637; --line-2: #141d2c;
+  --fg: #dbe3ee; --muted: #8fa0b8; --faint: #64748b;
+  --accent: #22d3ee; --violet: #c084fc;
+  --err: #ff7b7b; --warn: #fbbf24; --info: #7cc4fb; --ok: #4ade80;
+  --err-bg: rgba(255, 123, 123, .14); --warn-bg: rgba(251, 191, 36, .13);
+  --info-bg: rgba(124, 196, 251, .14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --bg: #f5f7fb; --bg-2: #edf1f7; --panel: #ffffff; --panel-2: #f6f8fc;
+  --line: #d9e2ee; --line-2: #e8eef6;
+  --fg: #1a2333; --muted: #56657b; --faint: #7c8ba1;
+  --accent: #0e7490; --violet: #7c3aed;
+  --err: #dc2626; --warn: #b45309; --info: #1d4ed8; --ok: #15803d;
+  --err-bg: rgba(220, 38, 38, .10); --warn-bg: rgba(180, 83, 9, .11);
+  --info-bg: rgba(29, 78, 216, .10);
+  --shadow: 0 10px 28px rgba(15, 23, 42, .08);
+  color-scheme: light;
+}
 * { box-sizing: border-box; }
-body { margin: 0; padding: 32px; background: #0b0f17; color: #d7dee9;
-       font: 15px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
-h1 span { color: #22d3ee; }
-.meta { color: #7d8b9f; font-size: 13px; margin-bottom: 26px; }
-table { border-collapse: collapse; width: 100%; margin: 0 0 26px; font-size: 14px; }
-th { text-align: left; color: #8b9bb4; font-weight: 600; padding: 8px 10px;
-     border-bottom: 1px solid #263042; }
-td { padding: 8px 10px; border-bottom: 1px solid #17202d; vertical-align: top; }
-tr:hover td { background: #111826; }
-code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
-.sev { display: inline-block; min-width: 58px; text-align: center; padding: 1px 8px;
-       border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
-.error { background: #3b1417; color: #ff8787; }
-.warn  { background: #3a2c0b; color: #fbbf24; }
-.info  { background: #10243a; color: #93c5fd; }
-.code  { color: #c084fc; font-weight: 700; }
-.snip  { color: #7d8b9f; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
-.hint  { color: #67e8f9; font-size: 12px; }
-.summary { display: flex; gap: 18px; margin: 0 0 26px; }
-.card { background: #111826; border: 1px solid #1f2937; border-radius: 12px; padding: 14px 20px; }
-.card b { display: block; font-size: 24px; }
-.card span { color: #8b9bb4; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.pass { color: #4ade80; } .fail { color: #ff8787; }
-</style></head>
+html, body { margin: 0; padding: 0; }
+body {
+  background: radial-gradient(1100px 520px at 8% -12%, rgba(34, 211, 238, .10), transparent 62%), var(--bg);
+  color: var(--fg);
+  font: 15px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 28px; background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; font-size: 17px; }
+.brand .logo { font-weight: 800; letter-spacing: -.015em; }
+.brand .logo em { color: var(--accent); font-style: normal; }
+.brand .crumb { color: var(--muted); font-size: 13px; font-weight: 500; }
+.bar-right { display: flex; align-items: center; gap: 10px; }
+.verdict { font-weight: 800; font-size: 13px; letter-spacing: .06em; padding: 3px 12px; border-radius: 999px; }
+.verdict.pass { color: var(--ok); background: rgba(74, 222, 128, .14); }
+.verdict.fail { color: var(--err); background: var(--err-bg); }
+.icon-btn {
+  appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+  width: 32px; height: 32px; border-radius: 9px; font-size: 15px; cursor: pointer; line-height: 1;
+}
+.icon-btn:hover { color: var(--fg); border-color: var(--faint); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 28px 56px; }
+.meta { color: var(--muted); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 16px 0 14px; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 18px 15px; box-shadow: var(--shadow); min-width: 0;
+}
+.card .label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.card strong { display: block; font-size: 28px; line-height: 1.3; font-weight: 800; font-variant-numeric: tabular-nums; }
+.card .sub { display: block; color: var(--faint); font-size: 12px; }
+.card.verdict-card.pass { border-color: rgba(74, 222, 128, .45); }
+.card.verdict-card.fail { border-color: rgba(255, 123, 123, .5); }
+.card .v-pass { color: var(--ok); } .card .v-fail { color: var(--err); }
+.card .c-error { color: var(--err); } .card .c-warn { color: var(--warn); } .card .c-info { color: var(--info); }
+.mix { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); }
+.mix i { display: block; height: 100%; }
+.mix i.error { background: var(--err); } .mix i.warning { background: var(--warn); }
+.mix i.info { background: var(--info); } .mix i.ok { background: var(--ok); }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  margin: 18px 0; box-shadow: var(--shadow); overflow: hidden;
+}
+.panel h2 {
+  margin: 0; padding: 13px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); border-bottom: 1px solid var(--line);
+  display: flex; align-items: baseline; gap: 10px;
+}
+.panel h2 .tip { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); font-size: 12px; }
+.rules { list-style: none; margin: 0; padding: 6px 8px; }
+.rule-row {
+  display: grid; grid-template-columns: 64px 72px minmax(120px, 1fr) 180px 36px;
+  align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+}
+.rule-row:hover, .rule-row:focus-visible { background: var(--panel-2); outline: none; }
+.rule-row.selected { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--accent); }
+.code { font-family: var(--mono); font-weight: 700; color: var(--violet); font-size: 13px; }
+.rule-name { color: var(--muted); font-size: 12.5px; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { height: 8px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--violet)); }
+.n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sev {
+  display: inline-block; min-width: 68px; text-align: center; padding: 2px 8px;
+  border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+}
+.sev.error { background: var(--err-bg); color: var(--err); }
+.sev.warning { background: var(--warn-bg); color: var(--warn); }
+.sev.info { background: var(--info-bg); color: var(--info); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 13px 20px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+}
+.chip b { font-variant-numeric: tabular-nums; }
+.chip:hover { color: var(--fg); border-color: var(--faint); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #04121a; }
+html[data-theme="light"] .chip.active { color: #ffffff; }
+.search { flex: 1; min-width: 200px; }
+.search input {
+  width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg-2); color: var(--fg); font: inherit; font-size: 13px;
+}
+.search input::placeholder { color: var(--faint); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ghost {
+  appearance: none; background: transparent; border: 1px solid var(--line); color: var(--muted);
+  border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.ghost:hover { color: var(--fg); border-color: var(--faint); }
+.status { display: flex; justify-content: space-between; gap: 12px; padding: 9px 20px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line-2); }
+.status #active-rule { color: var(--accent); font-family: var(--mono); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  position: sticky; top: 0; text-align: left; padding: 9px 14px; background: var(--panel-2);
+  color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 12px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+tbody tr.finding:hover td { background: var(--panel-2); }
+tr[hidden] { display: none !important; }
+.c-rule { white-space: nowrap; }
+.c-rule .code { display: block; }
+.rule-sub { display: block; color: var(--faint); font-size: 11.5px; font-family: var(--mono); }
+.loc { font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.msg .text { color: var(--fg); }
+.snip {
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted); background: var(--bg-2);
+  border-left: 2px solid var(--line); padding: 5px 10px; margin-top: 6px;
+  border-radius: 0 6px 6px 0; white-space: pre-wrap; word-break: break-word;
+}
+.snip .ln { color: var(--faint); margin-right: 8px; user-select: none; }
+.fix { margin-top: 6px; color: var(--accent); font-size: 12.5px; }
+.fix .arrow { font-weight: 700; margin-right: 6px; }
+.empty td { color: var(--ok); font-weight: 600; }
+.parse-errors { list-style: none; margin: 0; padding: 8px 12px 14px; }
+.parse-errors li { padding: 6px 8px; color: var(--muted); }
+.parse-errors .loc { color: var(--err); margin-right: 10px; }
+.foot { margin-top: 26px; color: var(--faint); font-size: 12px; text-align: center; }
+.arrow { font-weight: 700; }
+@media (max-width: 720px) {
+  .bar, .wrap { padding-left: 16px; padding-right: 16px; }
+  .rule-row { grid-template-columns: 60px 68px 1fr 36px; }
+  .rule-row .track { display: none; }
+}
+@media print {
+  .bar { position: static; } .toolbar, .ghost, .icon-btn, .chip { display: none !important; }
+  body { background: #fff; } .panel, .card { box-shadow: none; }
+}
+</style>
+</head>
 <body>
-<h1><span>sql-lens</span> lint report</h1>
-<div class="meta">examples\sales_report.sql &middot; 9 lines scanned &middot;
-20 rules enabled &middot; fail-on error</div>
-<div class="summary">
-  <div class="card"><b class="pass">PASS</b><span>result</span></div>
-  <div class="card"><b class="fail">0</b><span>errors</span></div>
-  <div class="card"><b class="warn">4</b><span>warnings</span></div>
-  <div class="card"><b class="info">2</b><span>info</span></div>
-</div>
+<header class="bar">
+  <div class="brand"><span class="logo"><em>sql</em>-lens</span><span class="crumb">lint report</span></div>
+  <div class="bar-right">
+    <span class="verdict pass">PASS</span>
+    <button id="theme" class="icon-btn" type="button" title="Toggle light / dark theme" aria-label="Toggle light or dark theme">&#9680;</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="meta">examples\sales_report.sql &middot; 9 lines scanned &middot; 20 rules enabled &middot; fail-on error</div>
+  <section class="cards">
+    <div class="card verdict-card pass"><span class="label">result</span><strong class="v-pass">PASS</strong><span class="sub">fail-on error</span></div>
+    <div class="card"><span class="label">errors</span><strong class="c-error">0</strong></div>
+    <div class="card"><span class="label">warnings</span><strong class="c-warn">4</strong></div>
+    <div class="card"><span class="label">info</span><strong class="c-info">2</strong></div>
+    <div class="card"><span class="label">scope</span><strong>1</strong><span class="sub">file &middot; 9 lines</span></div>
+  </section>
+  <div class="mix" role="img" aria-label="severity mix"><i class="warning" style="width: 66.67%" title="4 warning"></i><i class="info" style="width: 33.33%" title="2 info"></i></div>
+  
+  <section class="panel"><h2>Findings by rule <span class="tip">click a row to filter the table</span></h2><ul class="rules"><li class="rule-row" data-rule="SL005" data-severity="warning" role="button" tabindex="0" aria-label="Filter by SL005 non-sargable-predicate"><span class="code">SL005</span><span class="sev warning">WARNING</span><span class="rule-name">non-sargable-predicate</span><span class="track"><i style="width: 50%"></i></span><span class="n">1</span></li><li class="rule-row" data-rule="SL006" data-severity="warning" role="button" tabindex="0" aria-label="Filter by SL006 leading-wildcard-like"><span class="code">SL006</span><span class="sev warning">WARNING</span><span class="rule-name">leading-wildcard-like</span><span class="track"><i style="width: 50%"></i></span><span class="n">1</span></li><li class="rule-row" data-rule="SL007" data-severity="warning" role="button" tabindex="0" aria-label="Filter by SL007 not-in-nullable"><span class="code">SL007</span><span class="sev warning">WARNING</span><span class="rule-name">not-in-nullable</span><span class="track"><i style="width: 50%"></i></span><span class="n">1</span></li><li class="rule-row" data-rule="SL009" data-severity="warning" role="button" tabindex="0" aria-label="Filter by SL009 order-by-without-limit"><span class="code">SL009</span><span class="sev warning">WARNING</span><span class="rule-name">order-by-without-limit</span><span class="track"><i style="width: 50%"></i></span><span class="n">1</span></li><li class="rule-row" data-rule="SL017" data-severity="info" role="button" tabindex="0" aria-label="Filter by SL017 missing-schema-prefix"><span class="code">SL017</span><span class="sev info">INFO</span><span class="rule-name">missing-schema-prefix</span><span class="track"><i style="width: 100%"></i></span><span class="n">2</span></li></ul></section>
+  <section class="panel">
+    <h2>Findings <span class="tip">20 rules checked</span></h2>
+    <div class="toolbar"><div class="chips" role="group" aria-label="Filter by severity"><button class="chip active" type="button" data-sev="all" aria-pressed="true">All <b>6</b></button><button class="chip" type="button" data-sev="error" aria-pressed="false">Errors <b>0</b></button><button class="chip" type="button" data-sev="warning" aria-pressed="false">Warnings <b>4</b></button><button class="chip" type="button" data-sev="info" aria-pressed="false">Info <b>2</b></button></div><div class="search"><input id="q" type="search" autocomplete="off" placeholder="Search rule, message or file   (press /)" aria-label="Search findings"></div><button id="clear" class="ghost" type="button" hidden>Clear filters</button></div><div class="status"><span id="shown">Showing 6 of 6 findings</span><span id="active-rule"></span></div>
+    <div class="table-wrap">
 <table>
 <thead><tr><th>rule</th><th>severity</th><th>location</th><th>finding</th></tr></thead>
 <tbody>
-<tr><td class="code">SL017</td><td><span class="sev info">INFO</span></td><td>examples\sales_report.sql:5:6</td><td>table orders is not schema-qualified; resolution depends on search_path<div class="snip">from orders o, customers c</div><div class="hint">hint: Qualify tables as schema.table so the query means one thing.</div></td></tr>
-<tr><td class="code">SL017</td><td><span class="sev info">INFO</span></td><td>examples\sales_report.sql:5:16</td><td>table customers is not schema-qualified; resolution depends on search_path<div class="snip">from orders o, customers c</div><div class="hint">hint: Qualify tables as schema.table so the query means one thing.</div></td></tr>
-<tr><td class="code">SL005</td><td><span class="sev warning">WARNING</span></td><td>examples\sales_report.sql:7:22</td><td>lower() wraps column c.email in a LIKE predicate; an index on the column cannot be used<div class="snip">and lower(c.email) like &#x27;%@example.com&#x27;</div><div class="hint">hint: Rewrite as a range predicate or index the expression.</div></td></tr>
-<tr><td class="code">SL006</td><td><span class="sev warning">WARNING</span></td><td>examples\sales_report.sql:7:22</td><td>LIKE &#x27;%@example.com&#x27; on lower(...) starts with a wildcard, so the index cannot be used<div class="snip">and lower(c.email) like &#x27;%@example.com&#x27;</div><div class="hint">hint: Prefer prefix search, a trigram index, or a full-text index.</div></td></tr>
-<tr><td class="code">SL007</td><td><span class="sev warning">WARNING</span></td><td>examples\sales_report.sql:8:16</td><td>NOT IN over (subquery) on o.status returns zero rows if any value is NULL<div class="snip">and o.status not in (select status from orders where status = &#x27;cancelled&#x27;)</div><div class="hint">hint: Use NOT EXISTS, which is NULL-safe and usually faster.</div></td></tr>
-<tr><td class="code">SL009</td><td><span class="sev warning">WARNING</span></td><td>examples\sales_report.sql:9:10</td><td>ORDER BY without LIMIT sorts every matching row; add LIMIT/OFFSET or a supporting index<div class="snip">order by revenue desc;</div><div class="hint">hint: Add LIMIT/OFFSET, or accept the sort explicitly with a comment.</div></td></tr>
+<tr class="finding" data-severity="info" data-rule="SL017"><td class="c-rule"><span class="code">SL017</span><span class="rule-sub">missing-schema-prefix</span></td><td><span class="sev info">INFO</span></td><td class="loc">examples\sales_report.sql:5:6</td><td class="msg"><div class="text">table orders is not schema-qualified; resolution depends on search_path</div><div class="snip"><span class="ln">5 │</span>from orders o, customers c</div><div class="fix"><span class="arrow">↳</span>hint: Qualify tables as schema.table so the query means one thing.</div></td></tr>
+<tr class="finding" data-severity="info" data-rule="SL017"><td class="c-rule"><span class="code">SL017</span><span class="rule-sub">missing-schema-prefix</span></td><td><span class="sev info">INFO</span></td><td class="loc">examples\sales_report.sql:5:16</td><td class="msg"><div class="text">table customers is not schema-qualified; resolution depends on search_path</div><div class="snip"><span class="ln">5 │</span>from orders o, customers c</div><div class="fix"><span class="arrow">↳</span>hint: Qualify tables as schema.table so the query means one thing.</div></td></tr>
+<tr class="finding" data-severity="warning" data-rule="SL005"><td class="c-rule"><span class="code">SL005</span><span class="rule-sub">non-sargable-predicate</span></td><td><span class="sev warning">WARNING</span></td><td class="loc">examples\sales_report.sql:7:22</td><td class="msg"><div class="text">lower() wraps column c.email in a LIKE predicate; an index on the column cannot be used</div><div class="snip"><span class="ln">7 │</span>and lower(c.email) like &#x27;%@example.com&#x27;</div><div class="fix"><span class="arrow">↳</span>hint: Rewrite as a range predicate or index the expression.</div></td></tr>
+<tr class="finding" data-severity="warning" data-rule="SL006"><td class="c-rule"><span class="code">SL006</span><span class="rule-sub">leading-wildcard-like</span></td><td><span class="sev warning">WARNING</span></td><td class="loc">examples\sales_report.sql:7:22</td><td class="msg"><div class="text">LIKE &#x27;%@example.com&#x27; on lower(...) starts with a wildcard, so the index cannot be used</div><div class="snip"><span class="ln">7 │</span>and lower(c.email) like &#x27;%@example.com&#x27;</div><div class="fix"><span class="arrow">↳</span>hint: Prefer prefix search, a trigram index, or a full-text index.</div></td></tr>
+<tr class="finding" data-severity="warning" data-rule="SL007"><td class="c-rule"><span class="code">SL007</span><span class="rule-sub">not-in-nullable</span></td><td><span class="sev warning">WARNING</span></td><td class="loc">examples\sales_report.sql:8:16</td><td class="msg"><div class="text">NOT IN over (subquery) on o.status returns zero rows if any value is NULL</div><div class="snip"><span class="ln">8 │</span>and o.status not in (select status from orders where status = &#x27;cancelled&#x27;)</div><div class="fix"><span class="arrow">↳</span>hint: Use NOT EXISTS, which is NULL-safe and usually faster.</div></td></tr>
+<tr class="finding" data-severity="warning" data-rule="SL009"><td class="c-rule"><span class="code">SL009</span><span class="rule-sub">order-by-without-limit</span></td><td><span class="sev warning">WARNING</span></td><td class="loc">examples\sales_report.sql:9:10</td><td class="msg"><div class="text">ORDER BY without LIMIT sorts every matching row; add LIMIT/OFFSET or a supporting index</div><div class="snip"><span class="ln">9 │</span>order by revenue desc;</div><div class="fix"><span class="arrow">↳</span>hint: Add LIMIT/OFFSET, or accept the sort explicitly with a comment.</div></td></tr>
 </tbody>
 </table>
-</body></html>
+    </div>
+  </section>
+  <div class="foot">Generated by sql-lens &middot; static analysis, no database connection &middot; single self-contained file</div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("theme");
+  function preferred() {
+    try {
+      var saved = localStorage.getItem("sql-lens-theme");
+      if (saved === "light" || saved === "dark") return saved;
+    } catch (e) { /* storage can be blocked on file:// */ }
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  function applyTheme(name) { root.setAttribute("data-theme", name); }
+  applyTheme(preferred());
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+      try { localStorage.setItem("sql-lens-theme", next); } catch (e) { /* ignore */ }
+    });
+  }
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll("tr.finding"));
+  if (!rows.length) return;
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var ruleRows = Array.prototype.slice.call(document.querySelectorAll(".rule-row"));
+  var input = document.getElementById("q");
+  var shown = document.getElementById("shown");
+  var active = document.getElementById("active-rule");
+  var clearBtn = document.getElementById("clear");
+  var total = rows.length;
+  var state = { sev: "all", rule: "", query: "" };
+
+  function apply() {
+    var visible = 0;
+    rows.forEach(function (row) {
+      var okSev = state.sev === "all" || row.getAttribute("data-severity") === state.sev;
+      var okRule = !state.rule || row.getAttribute("data-rule") === state.rule;
+      var okQuery = !state.query || row.textContent.toLowerCase().indexOf(state.query) !== -1;
+      if (okSev && okRule && okQuery) {
+        row.removeAttribute("hidden");
+        visible++;
+      } else {
+        row.setAttribute("hidden", "");
+      }
+    });
+    if (shown) shown.textContent = "Showing " + visible + " of " + total + " findings";
+    if (active) active.textContent = state.rule ? "rule " + state.rule : "";
+    if (clearBtn) clearBtn.hidden = !(state.rule || state.query || state.sev !== "all");
+    chips.forEach(function (chip) {
+      var on = chip.getAttribute("data-sev") === state.sev;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    ruleRows.forEach(function (row) {
+      row.classList.toggle("selected", row.getAttribute("data-rule") === state.rule);
+    });
+  }
+  function reset() {
+    state = { sev: "all", rule: "", query: "" };
+    if (input) input.value = "";
+    apply();
+  }
+  function setRule(rule) {
+    state.rule = state.rule === rule ? "" : rule;
+    apply();
+  }
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () { state.sev = chip.getAttribute("data-sev"); apply(); });
+  });
+  ruleRows.forEach(function (row) {
+    var rule = row.getAttribute("data-rule");
+    row.addEventListener("click", function () { setRule(rule); });
+    row.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setRule(rule); }
+    });
+  });
+  if (input) {
+    input.addEventListener("input", function () { state.query = input.value.trim().toLowerCase(); apply(); });
+  }
+  if (clearBtn) clearBtn.addEventListener("click", reset);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "/" && input && document.activeElement !== input) { ev.preventDefault(); input.focus(); }
+    if (ev.key === "Escape") reset();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

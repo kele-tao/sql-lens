@@ -33,6 +33,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from ._version import __version__
 from .model import Severity
 
 DEFAULT_LARGE_ROWS = 5000
@@ -449,7 +450,7 @@ class PlanAnalysis:
     def to_dict(self) -> dict:
         return {
             "tool": "sql-lens",
-            "version": "1.0.0",
+            "version": __version__,
             "plan": self.path or "<plan>",
             "planning_time_ms": round(self.planning_time, 3),
             "execution_time_ms": round(self.execution_time, 3),

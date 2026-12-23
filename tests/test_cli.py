@@ -255,10 +255,60 @@ def test_no_command_prints_help_and_returns_two(capsys):
 
 
 def test_version_flag(capsys):
+    from sql_lens import __version__
+
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert "1.0.0" in capsys.readouterr().out
+    assert __version__ in capsys.readouterr().out
+
+
+def test_lint_github_format(tmp_path, capsys):
+    path = tmp_path / "q.sql"
+    path.write_text("SELECT * FROM app.users;", encoding="utf-8")
+    code, out, _ = run(["lint", str(path), "--format", "github"], capsys)
+    assert code == 0
+    assert out.startswith("::warning file=")
+    assert "title=SL001 select-star::" in out
+
+
+def test_lint_github_format_reports_failures_as_errors(tmp_path, capsys):
+    path = tmp_path / "bad.sql"
+    path.write_text("DELETE FROM app.sessions;", encoding="utf-8")
+    code, out, _ = run(["lint", str(path), "--format", "github"], capsys)
+    assert code == 1
+    assert out.startswith("::error file=")
+
+
+def test_plan_markdown_format(capsys):
+    code, out, _ = run(
+        ["plan", str(EXAMPLES / "explain_orders.json"), "--format", "markdown"], capsys
+    )
+    assert code == 0
+    assert out.startswith("| code | severity | plan finding | detail |")
+    assert "SLP001" in out
+
+
+def test_plan_github_format(capsys):
+    code, out, _ = run(
+        ["plan", str(EXAMPLES / "explain_orders.json"), "--format", "github"], capsys
+    )
+    assert code == 0
+    assert out.startswith("::warning file=")
+    assert "title=SLP001" in out
+
+
+def test_rules_text_renders_header(capsys):
+    code, out, _ = run(["rules", "--no-color"], capsys)
+    assert code == 0
+    assert out.startswith("sql-lens rules")
+    assert "SL020" in out
+
+
+def test_dialects_text_renders_header(capsys):
+    code, out, _ = run(["dialects", "--no-color"], capsys)
+    assert code == 0
+    assert out.startswith("sql-lens dialects")
 
 
 def test_module_entrypoint_exists():

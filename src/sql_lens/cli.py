@@ -37,9 +37,14 @@ from .plan import PlanError, analyse_plan
 from .render import (
     colour_enabled,
     render_complexity_text,
+    render_dialects_text,
+    render_github_lint,
+    render_github_plan,
     render_html,
     render_markdown,
+    render_plan_markdown,
     render_plan_text,
+    render_rules_text,
     render_text,
 )
 
@@ -163,6 +168,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
         _write_output(render_html(report), args.output)
     elif fmt == "markdown":
         _write_output(render_markdown(report), args.output)
+    elif fmt == "github":
+        _write_output(render_github_lint(report), args.output)
     else:
         _write_output(render_text(report, color=colour_enabled() and not args.no_color), args.output)
 
@@ -185,6 +192,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
     if args.format == "json":
         _write_output(json.dumps(analysis.to_dict(), indent=2, ensure_ascii=False) + "\n", args.output)
+    elif args.format == "markdown":
+        _write_output(render_plan_markdown(analysis), args.output)
+    elif args.format == "github":
+        _write_output(render_github_plan(analysis), args.output)
     else:
         _write_output(
             render_plan_text(analysis, color=colour_enabled() and not args.no_color), args.output
@@ -298,20 +309,14 @@ def cmd_rules(args: argparse.Namespace) -> int:
             lines.append(f"| {r.code} | {r.name} | {r.severity.value} | {r.summary} |")
         print("\n".join(lines))
         return EXIT_OK
-    print(f"{'code':<7}{'severity':<10}{'rule':<26}summary")
-    print("-" * 100)
-    for r in RULES:
-        print(f"{r.code:<7}{r.severity.value:<10}{r.name:<26}{r.summary}")
-    print()
-    print(f"{len(RULES)} rules. Run 'sql-lens rules --format markdown' for the README table.")
+    sys.stdout.write(render_rules_text(RULES, color=colour_enabled() and not args.no_color))
     return EXIT_OK
 
 
 def cmd_dialects(args: argparse.Namespace) -> int:
-    print(f"{'name':<11}{'label':<20}{'row limit':<14}notes")
-    print("-" * 100)
-    for name, dialect in DIALECTS.items():
-        print(f"{name:<11}{dialect.label:<20}{dialect.limit_style:<14}{', '.join(dialect.notes)}")
+    sys.stdout.write(
+        render_dialects_text(DIALECTS, color=colour_enabled() and not args.no_color)
+    )
     return EXIT_OK
 
 
@@ -341,8 +346,12 @@ def build_parser() -> argparse.ArgumentParser:
     lint.add_argument("--dialect", default="postgres", help="postgres (default), mysql, sqlite, "
                        "sqlserver, ansi")
     lint.add_argument("--json", dest="legacy_json", action="store_true", help=argparse.SUPPRESS)
-    lint.add_argument("--format", choices=["text", "json", "html", "markdown"], default="text",
-                      help="report format (default: text)")
+    lint.add_argument(
+        "--format",
+        choices=["text", "json", "html", "markdown", "github"],
+        default="text",
+        help="report format: text, json, html, markdown or github (CI annotations; default: text)",
+    )
     lint.add_argument("--output", "-o", help="write the report to a file instead of stdout")
     lint.add_argument("--select", action="append", metavar="CODE",
                       help="only run these rule codes (repeatable)")
@@ -360,7 +369,12 @@ def build_parser() -> argparse.ArgumentParser:
     plan.add_argument("plan_file", nargs="?", help="path to the JSON plan")
     plan.add_argument("--stdin", action="store_true", help="read the plan from standard input")
     plan.add_argument("--json", dest="json_flag", action="store_true", help=argparse.SUPPRESS)
-    plan.add_argument("--format", choices=["text", "json"], default="text")
+    plan.add_argument(
+        "--format",
+        choices=["text", "json", "markdown", "github"],
+        default="text",
+        help="report format: text, json, markdown or github (CI annotations; default: text)",
+    )
     plan.add_argument("--output", "-o", help="write the report to a file")
     plan.add_argument("--large-rows", type=int, default=5000,
                       help="row count that makes a sequential scan worth flagging (default: 5000)")
@@ -389,9 +403,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     rules = sub.add_parser("rules", help="list every lint rule with its code and severity")
     rules.add_argument("--format", choices=["text", "json", "markdown"], default="text")
+    rules.add_argument("--no-color", action="store_true", help="disable ANSI colour")
     rules.set_defaults(func=cmd_rules)
 
     dialects = sub.add_parser("dialects", help="show dialect differences sql-lens models")
+    dialects.add_argument("--no-color", action="store_true", help="disable ANSI colour")
     dialects.set_defaults(func=cmd_dialects)
 
     return parser
